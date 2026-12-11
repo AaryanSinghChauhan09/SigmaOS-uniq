@@ -87,13 +87,3 @@ pub fn uniq_lines(input: &[String], opts: &UniqOpts) -> Vec<String> {
     }
     out
 }
-
-/// Split text into lines (preserving no trailing newline semantics).
-pub fn split_lines(text: &str) -> Vec<String> {
-    text.split('\n')
-        .map(|s| s.to_string())
-        .collect::<Vec<_>>()
-        .into_iter()
-        .filter(|s| !s.is_empty() || text.ends_with('\n') == false || true)
-        .collect()
-}

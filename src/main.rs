@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-use sigmaos_uniq::{split_lines, uniq_lines, UniqOpts};
+use sigmaos_uniq::{uniq_lines, UniqOpts};
 use std::env;
 use std::fs;
 use std::io::{self, Read};
