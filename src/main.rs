@@ -72,7 +72,11 @@ fn main() -> ExitCode {
         }
     };
     // split preserving lines; drop the phantom line after trailing newline
-    let mut lines: Vec<String> = input_text.split('\n').map(|s| s.to_string()).collect();
+    let mut lines: Vec<String> = if input_text.is_empty() {
+        Vec::new()
+    } else {
+        input_text.split('\n').map(|s| s.to_string()).collect()
+    };
     if input_text.ends_with('\n') {
         lines.pop();
     }
