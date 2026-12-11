@@ -1,0 +1,17 @@
+[component]
+name = "SigmaOS-uniq"
+tier = 2
+stability = "stable"
+language = "rust"
+license = "GPL-3.0-or-later"
+description = "uniq(1)-compatible line comparison tool"
+upstream = []
+
+[contract]
+provides = ["uniq"]
+depends_on = []
+
+[maturity]
+status = "Implemented"
+test_evidence = "uniq integration tests green"
+next_milestone = "Maintained"
