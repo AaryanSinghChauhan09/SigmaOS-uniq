@@ -245,7 +245,14 @@ fn run_uniq(shim: &Path, args: &[&str], input: &[u8]) -> (Option<i32>, Vec<u8>, 
         .stderr(Stdio::piped())
         .spawn()
         .unwrap();
-    child.stdin.take().unwrap().write_all(input).unwrap();
+    {
+        let mut stdin = child.stdin.take().unwrap();
+        match stdin.write_all(input) {
+            Ok(()) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::BrokenPipe => {}
+            Err(e) => panic!("{e}"),
+        }
+    }
     let out = child.wait_with_output().unwrap();
     (out.status.code(), out.stdout, out.stderr)
 }
