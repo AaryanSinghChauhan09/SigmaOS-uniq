@@ -17,6 +17,59 @@ There is NO WARRANTY, to the extent permitted by law.\n\
 \n\
 Written by Richard M. Stallman and David MacKenzie.\n";
 
+const TRANSLATION_BUGS: &[u8] =
+    b"Report any translation bugs to <https://translationproject.org/team/>\n";
+
+/// Whether the resolved LC_MESSAGES locale name starts with "en_", which
+/// suppresses the translation-bugs line in GNU --help output
+/// (coreutils emit_ancillary_info). LC_ALL > LC_MESSAGES > LANG; an
+/// "en_*" locale that is not installed resolves to "C" instead.
+fn lc_messages_is_en() -> bool {
+    let candidate = ["LC_ALL", "LC_MESSAGES", "LANG"]
+        .iter()
+        .filter_map(std::env::var_os)
+        .find(|v| !v.is_empty())
+        .map(|v| v.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "C".to_string());
+    candidate.starts_with("en_") && locale_installed(&candidate)
+}
+
+fn locale_installed(name: &str) -> bool {
+    use std::sync::OnceLock;
+    static LIST: OnceLock<Vec<String>> = OnceLock::new();
+    let list = LIST.get_or_init(|| {
+        std::process::Command::new("locale")
+            .arg("-a")
+            .output()
+            .map(|o| {
+                String::from_utf8_lossy(&o.stdout)
+                    .lines()
+                    .map(str::to_owned)
+                    .collect()
+            })
+            .unwrap_or_default()
+    });
+    let want = split_locale(name);
+    list.iter()
+        .map(|e| split_locale(e.trim()))
+        .any(|(l, c)| l == want.0 && c == want.1)
+}
+
+fn split_locale(name: &str) -> (String, String) {
+    match name.split_once('.') {
+        Some((l, c)) => (l.to_string(), normalize_codeset(c)),
+        None => (name.to_string(), String::new()),
+    }
+}
+
+fn normalize_codeset(codeset: &str) -> String {
+    codeset
+        .chars()
+        .filter(|ch| ch.is_ascii_alphanumeric())
+        .flat_map(char::to_lowercase)
+        .collect()
+}
+
 fn os_bytes(s: &OsStr) -> &[u8] {
     s.as_bytes()
 }
@@ -96,6 +149,18 @@ Full documentation <https://www.gnu.org/software/coreutils/uniq>
 or available locally via: info '(coreutils) uniq invocation'
 "#,
     );
+    if !lc_messages_is_en() {
+        // emit_ancillary_info inserts the note between the online-help
+        // line and the "Full documentation" line.
+        let marker = b"\nFull documentation";
+        if let Some(i) = v.windows(marker.len()).position(|w| w == marker) {
+            let tail: Vec<u8> = v.split_off(i + 1);
+            v.extend_from_slice(TRANSLATION_BUGS);
+            v.extend_from_slice(&tail);
+        } else {
+            v.extend_from_slice(TRANSLATION_BUGS);
+        }
+    }
     v
 }
 
