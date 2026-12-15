@@ -225,9 +225,15 @@ fn shim_dir(gnu: bool) -> PathBuf {
         let link = dir.join("uniq");
         let _ = std::fs::remove_file(&link);
         let target = if gnu {
-            "/usr/bin/uniq"
+            // Prefer the pinned GNU coreutils 9.4 provider installed by CI;
+            // fall back to the host binary for local runs.
+            ["/opt/gnu94/usr/bin/uniq", "/usr/bin/uniq"]
+                .iter()
+                .find(|p| std::path::Path::new(p).exists())
+                .map(|s| s.to_string())
+                .unwrap_or_else(|| "uniq".to_string())
         } else {
-            env!("CARGO_BIN_EXE_uniq")
+            env!("CARGO_BIN_EXE_uniq").to_string()
         };
         std::os::unix::fs::symlink(target, &link).unwrap();
         dir
