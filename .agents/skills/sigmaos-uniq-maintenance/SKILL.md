@@ -1,6 +1,6 @@
 ---
 name: sigmaos-uniq-maintenance
-description: Maintain SigmaOS-uniq (system): uniq(1)-compatible line comparison tool
+description: "Maintain SigmaOS-uniq (system): uniq(1)-compatible line comparison tool"
 ---
 
 # SigmaOS-uniq Maintenance & Parity Skill
