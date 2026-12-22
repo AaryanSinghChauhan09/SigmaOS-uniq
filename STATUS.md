@@ -15,7 +15,7 @@
 
 ## Contract
 
-- Provides:  uniq
+- Provides:  `uniq`
 - Depends on:  
 - Interconnect hook: `tools-sigmaos.sh`
 
